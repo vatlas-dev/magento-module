@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="vatlas" translate="label" sortOrder="510" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Vatlas VAT Lookup</label>
+            <tab>customer</tab>
+            <resource>Vatlas_VatLookup::config</resource>
+
+            <group id="general" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>API</label>
+                <comment><![CDATA[Get a key from the <a href="https://console.vatlas.dev" target="_blank" rel="noopener">vatlas console</a>.]]></comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="api_key" translate="label comment" type="obscure" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>API key</label>
+                    <comment>Starts with vtl_live_.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="test_key" sortOrder="25" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label/>
+                    <frontend_model>Vatlas\VatLookup\Block\Adminhtml\System\Config\TestKeyButton</frontend_model>
+                </field>
+                <field id="api_url" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>API URL</label>
+                    <comment>Change it only if you run your own vatlas server.</comment>
+                    <validate>required-entry validate-url</validate>
+                </field>
+                <field id="timeout" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Timeout (seconds)</label>
+                    <comment>Lookups run while the customer waits. Keep it short.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="prefer_proof" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Ask for a VIES consultation number</label>
+                    <comment>For EU numbers, ask VIES first so the answer carries a consultation number you can show a tax auditor. When VIES gives none or is down, the answer comes from the other sources, without one. Answers can be slower.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="cache_ttl_hours" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Keep answers for (hours)</label>
+                    <comment>The same number is not looked up twice within this time. 0 turns the cache off.</comment>
+                    <validate>required-entry validate-digits</validate>
+                </field>
+            </group>
+
+            <group id="features" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Use with Magento and other modules</label>
+                <field id="native_validation" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Replace Magento's VIES check</label>
+                    <comment>Magento checks VAT numbers when it assigns customer groups (Customers &gt; Customer Configuration &gt; Create New Account Options). With this on, those checks go through vatlas instead of the VIES SOAP service.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="fallback_resolver" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Answer fallback requests from other modules</label>
+                    <comment>Other VAT modules can dispatch the vat_number_resolve_fallback event when they cannot check a number. vatlas then returns the company name and address it finds.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="frontend_check" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>"Check" button on the storefront</label>
+                    <comment>Adds a button under VAT number fields at checkout, registration and in the address book. A valid number fills in the company name, and the address if the customer left it empty.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="frontend_checks_per_hour" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Storefront checks per visitor per hour</label>
+                    <comment>Limits how many checks one visitor can make. Visitors behind the same IP address can make ten times as many together.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <depends>
+                        <field id="frontend_check">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="revalidation" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Revalidation</label>
+                <comment>VAT numbers from orders and customer addresses are listed in Customers &gt; VAT Numbers. New ones are checked in the background, then checked again after the delay below. Needs the Magento cron.</comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Check in the background</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="after_days" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Check again after (days)</label>
+                    <comment>0 checks each number once only.</comment>
+                    <validate>required-entry validate-digits</validate>
+                </field>
+                <field id="batch_size" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Numbers per run</label>
+                    <comment>The cron job runs every 15 minutes.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+            <group id="audit" translate="label comment" sortOrder="40" showInDefault="1">
+                <label>Audit trail</label>
+                <comment>Magento can keep each answer vatlas gives to its lookups, for as long as you need, in Customers &gt; VAT Audit Trail.</comment>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Keep an audit trail in Magento</label>
+                    <comment>Answers read from the Magento cache are not recorded: they did not call vatlas.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="keep_days" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Keep answers for (days)</label>
+                    <comment>Older answers are deleted once a day by the Magento cron. 0 keeps them forever.</comment>
+                    <validate>required-entry validate-digits</validate>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

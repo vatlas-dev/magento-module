@@ -1,0 +1,86 @@
+<?php
+/**
+ * @var \Vatlas\VatLookup\Block\Adminhtml\Order\VatStatus $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$record = $block->getRecord();
+$atOrder = $block->getCheckAtOrderTime();
+?>
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('VAT Number')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <table class="admin__table-secondary">
+            <tbody>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('VAT Number')) ?></th>
+                    <td><?= $escaper->escapeHtml($block->getVatNumber()) ?></td>
+                </tr>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                    <td><?= /* @noEscape */ $block->getStatusHtml() ?></td>
+                </tr>
+                <?php if (!empty($record['company_name'])): ?>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Company')) ?></th>
+                        <td><?= $escaper->escapeHtml($record['company_name']) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <?php if (!empty($record['company_address'])): ?>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Address')) ?></th>
+                        <td><?= $escaper->escapeHtml($record['company_address']) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <?php if (!empty($record['registry'])): ?>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Register')) ?></th>
+                        <td><?= $escaper->escapeHtml($record['registry']) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <?php if (!empty($record['proof'])): ?>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('VIES Consultation Number')) ?></th>
+                        <td><?= $escaper->escapeHtml($record['proof']) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('Last Check')) ?></th>
+                    <td>
+                        <?= $escaper->escapeHtml(
+                            $block->formatUtc($record['last_checked_at'] ?? null) ?: __('Not checked yet')
+                        ) ?>
+                        <?php if (!empty($record['last_error'])): ?>
+                            (<?= $escaper->escapeHtml($record['last_error']) ?>)
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php if ($atOrder !== null): ?>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Check when ordered')) ?></th>
+                        <td>
+                            <?= $escaper->escapeHtml($atOrder->getVatIsValid() ? __('Valid') : __('Invalid')) ?>,
+                            <?= $escaper->escapeHtml(
+                                $block->formatRequestDate((string) $atOrder->getVatRequestDate())
+                            ) ?>
+                            <?php if ($atOrder->getVatRequestId()): ?>
+                                (<?= $escaper->escapeHtml($atOrder->getVatRequestId()) ?>)
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+        <?php if ($block->canCheck()): ?>
+            <form method="post" class="vatlas-order-vat-check"
+                  action="<?= $escaper->escapeUrl($block->getCheckUrl()) ?>">
+                <?= $block->getBlockHtml('formkey') ?>
+                <input type="hidden" name="vat_number" value="<?= $escaper->escapeHtmlAttr($block->getVatNumber()) ?>">
+                <button type="submit" class="action-secondary">
+                    <span><?= $escaper->escapeHtml(__('Check again')) ?></span>
+                </button>
+            </form>
+        <?php endif; ?>
+    </div>
+</section>

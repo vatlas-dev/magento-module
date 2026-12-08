@@ -1,0 +1,114 @@
+<?php
+/**
+ * @var \Vatlas\VatLookup\Block\Adminhtml\Audit\Trail $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$rows = $block->getRows();
+$consoleUrl = $block->getConsoleUrl();
+?>
+<div class="vatlas-audit">
+    <p>
+        <?= $escaper->escapeHtml(__('Every answer vatlas gave to the lookups made by this shop, newest first.')) ?>
+        <?= $escaper->escapeHtml(__('Answers read from the Magento cache are not listed: they did not call vatlas.')) ?>
+    </p>
+    <?php if ($consoleUrl !== null): ?>
+        <p>
+            <a href="<?= $escaper->escapeUrl($consoleUrl) ?>" target="_blank" rel="noopener">
+                <?= $escaper->escapeHtml(__('Open the vatlas audit trail')) ?>
+            </a>
+        </p>
+    <?php endif; ?>
+
+    <?php if (!$block->isEnabled()): ?>
+        <div class="message message-warning warning">
+            <div>
+                <?= $escaper->escapeHtml(__('Magento does not record new answers.')) ?>
+                <a href="<?= $escaper->escapeUrl($block->getConfigUrl()) ?>">
+                    <?= $escaper->escapeHtml(__('Turn the audit trail on in the configuration.')) ?>
+                </a>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <form method="get" action="<?= $escaper->escapeUrl($block->getFilterUrl()) ?>"
+          class="admin__fieldset-wrapper vatlas-audit-filter">
+        <label for="vatlas-audit-vat"><?= $escaper->escapeHtml(__('VAT Number')) ?></label>
+        <input id="vatlas-audit-vat" name="vat_number" type="text" class="admin__control-text"
+               value="<?= $escaper->escapeHtmlAttr($block->getVatNumberFilter()) ?>"
+               placeholder="FR40303265045">
+        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Filter')) ?></span></button>
+        <?php if ($block->getVatNumberFilter() !== ''): ?>
+            <a href="<?= $escaper->escapeUrl($block->getFilterUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Clear')) ?>
+            </a>
+        <?php endif; ?>
+        <a class="action-default vatlas-audit-export" href="<?= $escaper->escapeUrl($block->getExportUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Export CSV')) ?>
+        </a>
+    </form>
+
+    <table class="data-grid">
+        <thead>
+            <tr>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Date')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('VAT Number')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Result')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Company')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Register')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('VIES Consultation Number')) ?></th>
+                <?php if ($consoleUrl !== null): ?>
+                    <th class="data-grid-th"></th>
+                <?php endif; ?>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if ($rows === []): ?>
+                <tr class="data-grid-tr-no-data">
+                    <td colspan="7"><?= $escaper->escapeHtml(__('No answers recorded yet.')) ?></td>
+                </tr>
+            <?php endif; ?>
+            <?php foreach ($rows as $row): ?>
+                <?php
+                $errorCode = $block->getErrorCode($row);
+                $vatNumber = (string) ($row['vat_number'] ?? '');
+                ?>
+                <tr class="data-row">
+                    <td><?= $escaper->escapeHtml($block->formatAnsweredAt($row['created_at'] ?? null)) ?></td>
+                    <td><?= $escaper->escapeHtml($vatNumber) ?></td>
+                    <td>
+                        <span class="<?= $errorCode === null ? 'grid-severity-notice' : 'grid-severity-minor' ?>">
+                            <span><?= $escaper->escapeHtml($errorCode ?? __('Found')) ?></span>
+                        </span>
+                    </td>
+                    <td><?= $escaper->escapeHtml((string) ($row['company_name'] ?? '')) ?></td>
+                    <td>
+                        <?= $escaper->escapeHtml((string) ($row['registry'] ?? '')) ?>
+                        <?php if (!empty($row['registry_date'])): ?>
+                            <br><small><?= $escaper->escapeHtml((string) $row['registry_date']) ?></small>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml((string) ($row['proof'] ?? '')) ?></td>
+                    <?php if ($consoleUrl !== null): ?>
+                        <td>
+                            <a href="<?= $escaper->escapeUrl((string) $block->getConsoleUrl($vatNumber)) ?>"
+                               target="_blank" rel="noopener"><?= $escaper->escapeHtml(__('In vatlas')) ?></a>
+                        </td>
+                    <?php endif; ?>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
+    <div class="vatlas-audit-pages">
+        <?php if ($newerUrl = $block->getNewerUrl()): ?>
+            <a class="action-default" href="<?= $escaper->escapeUrl($newerUrl) ?>">
+                <?= $escaper->escapeHtml(__('Newer')) ?>
+            </a>
+        <?php endif; ?>
+        <?php if ($olderUrl = $block->getOlderUrl()): ?>
+            <a class="action-default" href="<?= $escaper->escapeUrl($olderUrl) ?>">
+                <?= $escaper->escapeHtml(__('Older')) ?>
+            </a>
+        <?php endif; ?>
+    </div>
+</div>

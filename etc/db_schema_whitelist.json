@@ -1,0 +1,48 @@
+{
+    "vatlas_vat_number": {
+        "column": {
+            "entity_id": true,
+            "vat_number": true,
+            "status": true,
+            "company_name": true,
+            "company_address": true,
+            "registry": true,
+            "proof": true,
+            "last_error": true,
+            "failures": true,
+            "last_checked_at": true,
+            "next_check_at": true,
+            "created_at": true
+        },
+        "index": {
+            "VATLAS_VAT_NUMBER_NEXT_CHECK_AT": true,
+            "VATLAS_VAT_NUMBER_STATUS": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "VATLAS_VAT_NUMBER_VAT_NUMBER": true
+        }
+    },
+    "vatlas_audit_log": {
+        "column": {
+            "entity_id": true,
+            "vat_number": true,
+            "created_at": true,
+            "http_status": true,
+            "error_code": true,
+            "company_name": true,
+            "registry": true,
+            "registry_date": true,
+            "proof": true,
+            "store_id": true,
+            "response": true
+        },
+        "index": {
+            "VATLAS_AUDIT_LOG_CREATED_AT": true,
+            "VATLAS_AUDIT_LOG_VAT_NUMBER_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

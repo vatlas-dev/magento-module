@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="vatlas-magento-module-magento2">
+    <description>The Magento coding standard, which the Adobe Commerce Marketplace checks.</description>
+    <!--
+        Registered here because composer install runs with no plugins. Paths are relative to the phpcs
+        folder. With the Mage-OS repository the standard is installed as mage-os/magento-coding-standard.
+    -->
+    <config name="installed_paths"
+            value="../../magento/magento-coding-standard,../../mage-os/magento-coding-standard,../../phpcsstandards/phpcsutils,../../magento/php-compatibility-fork,../../mage-os/php-compatibility-fork"/>
+    <!-- No extensions argument: the Magento2 standard's own list also covers XML, JavaScript, LESS and HTML. -->
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <file>.</file>
+    <exclude-pattern>vendor/*</exclude-pattern>
+    <exclude-pattern>.phpunit.cache/*</exclude-pattern>
+
+    <rule ref="Magento2"/>
+
+    <!--
+        In XML, long lines are element contents: class names, and texts that are also translation keys.
+        Wrapping them would change their value.
+    -->
+    <rule ref="Generic.Files.LineLength">
+        <exclude-pattern>*.xml</exclude-pattern>
+    </rule>
+</ruleset>

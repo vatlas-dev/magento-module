@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Customer::customer">
+                    <resource id="Vatlas_VatLookup::vatlas" title="Vatlas" sortOrder="90">
+                        <resource id="Vatlas_VatLookup::vat_numbers" title="VAT Numbers" sortOrder="10"/>
+                        <resource id="Vatlas_VatLookup::audit" title="Audit Trail" sortOrder="20"/>
+                    </resource>
+                </resource>
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="Vatlas_VatLookup::config" title="Vatlas VAT Lookup"/>
+                        </resource>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

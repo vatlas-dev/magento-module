@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Vatlas_VatLookup::vat_numbers" title="VAT Numbers" translate="title" module="Vatlas_VatLookup"
+             sortOrder="90" parent="Magento_Customer::customer" action="vatlas/vatnumber/index"
+             resource="Vatlas_VatLookup::vat_numbers"/>
+        <add id="Vatlas_VatLookup::audit" title="VAT Audit Trail" translate="title" module="Vatlas_VatLookup"
+             sortOrder="91" parent="Magento_Customer::customer" action="vatlas/audit/index"
+             resource="Vatlas_VatLookup::audit"/>
+    </menu>
+</config>

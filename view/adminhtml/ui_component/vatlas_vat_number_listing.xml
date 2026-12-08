@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">vatlas_vat_number_listing.vatlas_vat_number_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="check_all" class="Vatlas\VatLookup\Block\Adminhtml\VatNumber\CheckAllButton"/>
+        </buttons>
+        <spinner>vatlas_vat_number_columns</spinner>
+        <deps>
+            <dep>vatlas_vat_number_listing.vatlas_vat_number_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="vatlas_vat_number_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">entity_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>Vatlas_VatLookup::vat_numbers</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="vatlas_vat_number_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>entity_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <massaction name="listing_massaction">
+            <action name="check">
+                <settings>
+                    <url path="vatlas/vatnumber/massCheck"/>
+                    <type>check</type>
+                    <label translate="true">Check now</label>
+                </settings>
+            </action>
+            <action name="delete">
+                <settings>
+                    <confirm>
+                        <message translate="true">Stop tracking the selected numbers?</message>
+                        <title translate="true">Remove</title>
+                    </confirm>
+                    <url path="vatlas/vatnumber/massDelete"/>
+                    <type>delete</type>
+                    <label translate="true">Remove</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="vatlas_vat_number_columns">
+        <settings>
+            <childDefaults>
+                <param name="fieldAction" xsi:type="boolean">false</param>
+            </childDefaults>
+        </settings>
+        <selectionsColumn name="ids">
+            <settings>
+                <indexField>entity_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="vat_number" sortOrder="10">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">VAT Number</label>
+            </settings>
+        </column>
+        <column name="status" class="Vatlas\VatLookup\Ui\Component\Listing\Column\VatNumberStatusColumn"
+                sortOrder="20">
+            <settings>
+                <options class="Vatlas\VatLookup\Model\VatNumberStatus"/>
+                <filter>select</filter>
+                <bodyTmpl>ui/grid/cells/html</bodyTmpl>
+                <label translate="true">Status</label>
+            </settings>
+        </column>
+        <column name="company_name" sortOrder="30">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Company</label>
+            </settings>
+        </column>
+        <column name="company_address" sortOrder="40">
+            <settings>
+                <label translate="true">Address</label>
+                <sortable>false</sortable>
+            </settings>
+        </column>
+        <column name="registry" sortOrder="50">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Register</label>
+            </settings>
+        </column>
+        <column name="proof" sortOrder="60">
+            <settings>
+                <label translate="true">VIES Consultation Number</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="last_error" sortOrder="70">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Last Error</label>
+            </settings>
+        </column>
+        <column name="last_checked_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date" sortOrder="80">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Last Check</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="next_check_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date" sortOrder="90">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Next Check</label>
+            </settings>
+        </column>
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date" sortOrder="100">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">First Seen</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+    </columns>
+</listing>

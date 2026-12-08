@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <vatlas>
+            <general>
+                <enabled>1</enabled>
+                <api_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <api_url>https://api.vatlas.dev</api_url>
+                <timeout>5</timeout>
+                <prefer_proof>1</prefer_proof>
+                <cache_ttl_hours>24</cache_ttl_hours>
+            </general>
+            <features>
+                <native_validation>1</native_validation>
+                <fallback_resolver>1</fallback_resolver>
+                <frontend_check>1</frontend_check>
+                <frontend_checks_per_hour>10</frontend_checks_per_hour>
+            </features>
+            <revalidation>
+                <enabled>1</enabled>
+                <after_days>30</after_days>
+                <batch_size>20</batch_size>
+            </revalidation>
+            <audit>
+                <enabled>1</enabled>
+                <keep_days>3650</keep_days>
+            </audit>
+        </vatlas>
+    </default>
+</config>

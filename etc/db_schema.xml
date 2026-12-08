@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="vatlas_vat_number" resource="default" engine="innodb" comment="VAT numbers checked with vatlas">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="vat_number" length="32" nullable="false" comment="With its country prefix"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="pending"
+                comment="pending, valid, invalid, unknown or error"/>
+        <column xsi:type="varchar" name="company_name" length="255" nullable="true"/>
+        <column xsi:type="text" name="company_address" nullable="true"/>
+        <column xsi:type="varchar" name="registry" length="32" nullable="true" comment="Register that answered"/>
+        <column xsi:type="varchar" name="proof" length="64" nullable="true" comment="VIES consultation number"/>
+        <column xsi:type="varchar" name="last_error" length="64" nullable="true"
+                comment="API error code of the last check"/>
+        <column xsi:type="smallint" name="failures" unsigned="true" nullable="false" default="0"
+                comment="Failed checks in a row"/>
+        <column xsi:type="datetime" name="last_checked_at" nullable="true" comment="Last attempt, failed or not"/>
+        <column xsi:type="datetime" name="next_check_at" nullable="true"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="When the number was first seen, UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="VATLAS_VAT_NUMBER_VAT_NUMBER">
+            <column name="vat_number"/>
+        </constraint>
+        <index referenceId="VATLAS_VAT_NUMBER_NEXT_CHECK_AT" indexType="btree">
+            <column name="next_check_at"/>
+        </index>
+        <index referenceId="VATLAS_VAT_NUMBER_STATUS" indexType="btree">
+            <column name="status"/>
+        </index>
+    </table>
+    <table name="vatlas_audit_log" resource="default" engine="innodb"
+           comment="Answers vatlas gave to lookups made by this shop">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="vat_number" length="32" nullable="false" comment="As sent to vatlas"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="When the answer came, UTC"/>
+        <column xsi:type="smallint" name="http_status" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="error_code" length="64" nullable="true"/>
+        <column xsi:type="varchar" name="company_name" length="255" nullable="true"/>
+        <column xsi:type="varchar" name="registry" length="32" nullable="true" comment="Register that answered"/>
+        <column xsi:type="varchar" name="registry_date" length="32" nullable="true"
+                comment="Date of the register data"/>
+        <column xsi:type="varchar" name="proof" length="64" nullable="true" comment="VIES consultation number"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="true"/>
+        <column xsi:type="mediumtext" name="response" nullable="false" comment="Body as vatlas sent it"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <index referenceId="VATLAS_AUDIT_LOG_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+        <index referenceId="VATLAS_AUDIT_LOG_VAT_NUMBER_CREATED_AT" indexType="btree">
+            <column name="vat_number"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+</schema>

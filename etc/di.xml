@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Vatlas\VatLookup\Api\LookupServiceInterface" type="Vatlas\VatLookup\Model\LookupService"/>
+    <preference for="Vatlas\VatLookup\Api\Data\CompanyInterface" type="Vatlas\VatLookup\Model\Company"/>
+
+    <!-- Keeps the API key out of app/etc/config.php when the configuration is dumped. -->
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="vatlas/general/api_key" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- Storefront checks update the numbers already tracked, but do not add new ones. -->
+    <virtualType name="Vatlas\VatLookup\Model\LookupService\Untracked" type="Vatlas\VatLookup\Model\LookupService">
+        <arguments>
+            <argument name="trackNewNumbers" xsi:type="boolean">false</argument>
+        </arguments>
+    </virtualType>
+    <type name="Vatlas\VatLookup\Model\StorefrontCheck">
+        <arguments>
+            <argument name="lookupService" xsi:type="object">Vatlas\VatLookup\Model\LookupService\Untracked</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Customer\Model\Vat">
+        <plugin name="vatlas_check_vat_number" type="Vatlas\VatLookup\Plugin\Customer\VatCheckPlugin"/>
+    </type>
+
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="vatlas_vat_lookup" xsi:type="object">Vatlas\VatLookup\Console\Command\LookupCommand</item>
+                <item name="vatlas_vat_revalidate" xsi:type="object">Vatlas\VatLookup\Console\Command\RevalidateCommand</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- The command is built on every bin/magento call: keep the lookup service out until it runs. -->
+    <type name="Vatlas\VatLookup\Console\Command\LookupCommand">
+        <arguments>
+            <argument name="lookupService" xsi:type="object">Vatlas\VatLookup\Api\LookupServiceInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Vatlas\VatLookup\Console\Command\RevalidateCommand">
+        <arguments>
+            <argument name="revalidator" xsi:type="object">Vatlas\VatLookup\Model\Revalidator\Proxy</argument>
+            <argument name="registry" xsi:type="object">Vatlas\VatLookup\Model\VatNumberRegistry\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!-- Admin grid of tracked VAT numbers -->
+    <virtualType name="Vatlas\VatLookup\Model\ResourceModel\VatNumber\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">vatlas_vat_number</argument>
+            <argument name="resourceModel" xsi:type="string">Vatlas\VatLookup\Model\ResourceModel\VatNumber</argument>
+            <argument name="identifierName" xsi:type="string">entity_id</argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="vatlas_vat_number_listing_data_source" xsi:type="string">Vatlas\VatLookup\Model\ResourceModel\VatNumber\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

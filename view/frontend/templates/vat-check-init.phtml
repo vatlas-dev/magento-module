@@ -1,0 +1,15 @@
+<?php
+/**
+ * @var \Vatlas\VatLookup\Block\VatCheckInit $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<script type="text/x-magento-init">
+{
+    "*": {
+        "Vatlas_VatLookup/js/vat-check": {
+            "url": "<?= $escaper->escapeJs($block->getCheckUrl()) ?>"
+        }
+    }
+}
+</script>

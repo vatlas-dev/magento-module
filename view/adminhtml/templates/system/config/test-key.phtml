@@ -1,0 +1,22 @@
+<?php
+/**
+ * @var \Vatlas\VatLookup\Block\Adminhtml\System\Config\TestKeyButton $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<button type="button" class="action-secondary" id="vatlas-test-key">
+    <span><?= $escaper->escapeHtml(__('Test API key')) ?></span>
+</button>
+<span id="vatlas-test-key-result" class="vatlas-test-key-result"></span>
+<script type="text/x-magento-init">
+{
+    "#vatlas-test-key": {
+        "Vatlas_VatLookup/js/test-key": {
+            "url": "<?= $escaper->escapeJs($block->getTestUrl()) ?>",
+            "keyField": "#vatlas_general_api_key",
+            "urlField": "#vatlas_general_api_url",
+            "result": "#vatlas-test-key-result"
+        }
+    }
+}
+</script>

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="vat_number_resolve_fallback">
+        <observer name="vatlas_resolve_fallback" instance="Vatlas\VatLookup\Observer\ResolveFallbackObserver"/>
+    </event>
+    <event name="checkout_submit_all_after">
+        <observer name="vatlas_track_order_vat_number" instance="Vatlas\VatLookup\Observer\TrackOrderVatNumber"/>
+    </event>
+    <event name="customer_address_save_after">
+        <observer name="vatlas_track_address_vat_number" instance="Vatlas\VatLookup\Observer\TrackAddressVatNumber"/>
+    </event>
+</config>

@@ -1,0 +1,38 @@
+// /**
+//  * Vatlas VAT check button
+//  */
+
+@vatlas-vat-check-valid__color: #006400;
+@vatlas-vat-check-invalid__color: #e02b27;
+@vatlas-vat-check-warning__color: #6f4400;
+@vatlas-vat-check-company__color: #333;
+
+& when (@media-common = true) {
+    .vatlas-vat-check {
+        margin-top: 6px;
+    }
+
+    .vatlas-vat-check-result {
+        display: block;
+        font-size: 1.3rem;
+        margin-top: 6px;
+    }
+
+    .vatlas-vat-check-valid {
+        color: @vatlas-vat-check-valid__color;
+    }
+
+    .vatlas-vat-check-invalid {
+        color: @vatlas-vat-check-invalid__color;
+    }
+
+    .vatlas-vat-check-unknown,
+    .vatlas-vat-check-error {
+        color: @vatlas-vat-check-warning__color;
+    }
+
+    .vatlas-vat-check-company {
+        color: @vatlas-vat-check-company__color;
+        display: block;
+    }
+}

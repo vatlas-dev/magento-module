@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <columns name="sales_order_columns">
+        <column name="vatlas_vat_status" class="Vatlas\VatLookup\Ui\Component\Listing\Column\OrderVatStatusColumn"
+                sortOrder="75">
+            <settings>
+                <label translate="true">VAT Number</label>
+                <bodyTmpl>ui/grid/cells/html</bodyTmpl>
+                <sortable>false</sortable>
+                <filter>false</filter>
+            </settings>
+        </column>
+    </columns>
+</listing>
