@@ -6,6 +6,8 @@ Once you enter your vatlas API key, Magento's own VAT checks go through vatlas. 
 
 Other VAT modules can also ask this one to look up a number they could not check, through the `vat_number_resolve_fallback` event described below.
 
+![Customers > VAT Numbers: every VAT number the shop has seen, with its status, company, address and the register that answered](screenshots/admin-vat-numbers.png)
+
 Requires Magento Open Source, Adobe Commerce or Mage-OS 2.4, and PHP 8.1 or later.
 
 ## Install
@@ -30,6 +32,8 @@ In production mode, also run `bin/magento setup:di:compile` and `bin/magento set
 ### Configuration
 
 The module does nothing until a key is set. **Enabled** turns it off without removing the key. **Test API key** checks the key without using a lookup and shows how many lookups you have left this month.
+
+![The module's configuration page in Stores > Configuration > Customers > Vatlas VAT Lookup](screenshots/admin-configuration.png)
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -77,6 +81,14 @@ Magento only checks addresses in EU countries. Numbers from other countries can 
 
 A **Check VAT number** button appears under VAT number fields: in the checkout addresses, on the registration form, on the account page and in the address book. The customer gets an answer at once, and a valid number fills in the company name. If the address is still empty, the street, postcode, city and country are filled in too. The script loads on those pages only.
 
+![The Check VAT number button at checkout: the number is valid and the company and address are filled in](screenshots/storefront-checkout.png)
+
+<p>
+  <img src="screenshots/storefront-registration.png" alt="The button on the registration form" width="32%">
+  <img src="screenshots/storefront-account-edit.png" alt="The button on the account page" width="32%">
+  <img src="screenshots/storefront-address-book.png" alt="The button in the address book" width="32%">
+</p>
+
 The button works with the Luma and Blank themes and the themes built on them. It does not work with Hyvä, which does not load RequireJS scripts.
 
 Checks are limited per visitor session and, ten times higher, per IP address, so a script that drops its cookies is still held back. Behind a reverse proxy or a CDN, make sure Magento sees the visitor's address (the `x-forwarded-for` header set in `app/etc/env.php`), or every visitor shares one IP limit.
@@ -112,6 +124,10 @@ Each run checks at most 100 numbers; `--limit` changes that. With `--all`, the n
 
 The order grid has a **VAT Number** column with the billing VAT number and its status. The order page has a **VAT Number** box: status, company, address, register, consultation number, the date of the last check, and a **Check again** button. When **Validate on Each Transaction** is on, the box also shows what Magento recorded when the order was placed.
 
+![The VAT Number column in the order grid](screenshots/admin-order-grid.png)
+
+![The VAT Number box on the order page](screenshots/admin-order-view.png)
+
 ### Audit trail
 
 Magento records every answer vatlas gives to its lookups: the VAT number, the date, the result or error code, the company, the register and the date of its data, the VIES consultation number when there is one, the store view, and the response body exactly as vatlas sent it. Answers stay for as long as you set (ten years by default), so you can show one to a tax auditor years later. A cron job deletes older ones once a day.
@@ -119,6 +135,8 @@ Magento records every answer vatlas gives to its lookups: the VAT number, the da
 Only calls to vatlas are recorded. An answer read from the Magento cache is not, since vatlas was not asked; set the cache lifetime to 0 if every check must leave a row. A call that never reached vatlas (network error, no key) has no answer to record either.
 
 **Customers > VAT Audit Trail** lists the answers, newest first, with a filter by VAT number. **Export CSV** downloads them with the current filter, response bodies included. vatlas keeps its own audit trail of your account, which also has the calls made outside Magento: a link above the table opens it in the vatlas console, and each row links to the answers for its number there.
+
+![Customers > VAT Audit Trail](screenshots/admin-vat-audit-trail.png)
 
 ### Command line
 
